@@ -20,35 +20,22 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-        display: ["var(--font-display)", "var(--font-mono)"],
-        mono: ["var(--font-mono)"],
+        sans: ["var(--font-hanken)", "system-ui", "sans-serif"],
+        display: ["var(--font-fraunces)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        // Terminal palette — CSS-variable driven so it flips with the theme.
-        // Channels (R G B) are defined in globals.css for .dark / .light.
-        pal: {
-          50: 'rgb(var(--pal-50) / <alpha-value>)',
-          100: 'rgb(var(--pal-100) / <alpha-value>)',
-          200: 'rgb(var(--pal-200) / <alpha-value>)',
-          300: 'rgb(var(--pal-300) / <alpha-value>)',
-          400: 'rgb(var(--pal-400) / <alpha-value>)',
-          500: 'rgb(var(--pal-500) / <alpha-value>)',
-          600: 'rgb(var(--pal-600) / <alpha-value>)',
-          700: 'rgb(var(--pal-700) / <alpha-value>)',
-          800: 'rgb(var(--pal-800) / <alpha-value>)',
-          900: 'rgb(var(--pal-900) / <alpha-value>)',
-          950: 'rgb(var(--pal-950) / <alpha-value>)',
-        },
-        // Hairline / subtle-fill color (white on dark, black on light).
-        hair: 'rgb(var(--hair) / <alpha-value>)',
-        // Primary amber accent + green, theme-tuned for contrast.
-        acc: 'rgb(var(--acc) / <alpha-value>)',
-        term: {
-          amber: 'rgb(var(--acc) / <alpha-value>)',
-          green: 'rgb(var(--ok) / <alpha-value>)',
-          dim: 'rgb(var(--pal-400) / <alpha-value>)',
+        // Warm paper design tokens (adapted from st4nz/portfolio, MIT)
+        md: {
+          background: "rgb(var(--md-background) / <alpha-value>)",
+          "on-background": "rgb(var(--md-on-background) / <alpha-value>)",
+          surface: "rgb(var(--md-surface) / <alpha-value>)",
+          "surface-variant": "rgb(var(--md-surface-variant) / <alpha-value>)",
+          primary: "rgb(var(--md-primary) / <alpha-value>)",
+          "on-primary": "rgb(var(--md-on-primary) / <alpha-value>)",
+          outline: "rgb(var(--md-outline) / <alpha-value>)",
+          "on-surface-variant": "rgb(var(--md-on-surface-variant) / <alpha-value>)",
+          tertiary: "rgb(var(--accent) / <alpha-value>)",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -72,8 +59,8 @@ const config = {
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
+          foreground: "rgb(var(--md-background) / <alpha-value>)",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -85,9 +72,22 @@ const config = {
         },
       },
       borderRadius: {
+        "md-xs": "6px",
+        "md-sm": "10px",
+        "md-md": "14px",
+        "md-lg": "18px",
+        "md-xl": "24px",
+        "md-2xl": "28px",
+        "md-3xl": "36px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      boxShadow: {
+        "md-elevation-1": "0 1px 2px 0 rgb(26 23 20 / 0.04)",
+        "md-elevation-2": "0 8px 24px -12px rgb(26 23 20 / 0.12)",
+        "md-elevation-3": "0 18px 50px -20px rgb(26 23 20 / 0.18)",
+        xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
       keyframes: {
         "accordion-down": {
@@ -105,7 +105,7 @@ const config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config
 
 export default config
