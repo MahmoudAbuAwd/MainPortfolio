@@ -18,6 +18,8 @@ const nextConfig = {
       { source: "/photo", destination: "/Photo.jpg", permanent: false },
       { source: "/headshot", destination: "/Photo.jpg", permanent: false },
       { source: "/personal-photo", destination: "/Photo.jpg", permanent: false },
+      // Common misspelling of the llms.txt standard file
+      { source: "/llm.txt", destination: "/llms.txt", permanent: true },
     ]
   },
 }
