@@ -14,6 +14,10 @@ const nextConfig = {
     return [
       { source: "/resume", destination: "/Resume.pdf", permanent: false },
       { source: "/cv", destination: "/Resume.pdf", permanent: false },
+      // Short, shareable photo links: abuawd.com/photo, /headshot, /personal-photo
+      { source: "/photo", destination: "/Photo.jpg", permanent: false },
+      { source: "/headshot", destination: "/Photo.jpg", permanent: false },
+      { source: "/personal-photo", destination: "/Photo.jpg", permanent: false },
     ]
   },
 }
