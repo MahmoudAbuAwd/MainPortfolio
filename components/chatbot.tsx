@@ -3,12 +3,11 @@
 import { useState, useRef, useEffect, useCallback, memo } from 'react';
 import type { Components } from 'react-markdown';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, X, ChevronDown, Trash2, CornerDownRight } from 'lucide-react';
+import { Send, X, ChevronDown, Trash2, CornerDownRight, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import { cn } from '@/lib/utils';
-import { WindowBar } from '@/components/window-bar';
 
 /* ─────────────────────────────────────────────────
    Types & constants
@@ -47,17 +46,17 @@ const REHYPE_PLUGINS = [rehypeSanitize];
 
 const MARKDOWN_COMPONENTS: Components = {
   p: ({ children }) => (
-    <p className="mb-2 last:mb-0 text-[13px] leading-relaxed text-pal-50">{children}</p>
+    <p className="mb-2 last:mb-0 text-[14px] leading-relaxed text-md-on-background">{children}</p>
   ),
   ul: ({ children }) => (
-    <ul className="mb-2 list-disc space-y-0.5 pl-4 text-[13px] text-pal-50">{children}</ul>
+    <ul className="mb-2 list-disc space-y-0.5 pl-4 text-[14px] text-md-on-background">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="mb-2 list-decimal space-y-0.5 pl-4 text-[13px] text-pal-50">{children}</ol>
+    <ol className="mb-2 list-decimal space-y-0.5 pl-4 text-[14px] text-md-on-background">{children}</ol>
   ),
-  li: ({ children }) => <li className="text-[13px] text-pal-50">{children}</li>,
-  strong: ({ children }) => <strong className="font-semibold text-pal-50">{children}</strong>,
-  em: ({ children }) => <em className="italic text-pal-100">{children}</em>,
+  li: ({ children }) => <li className="text-[14px] text-md-on-background">{children}</li>,
+  strong: ({ children }) => <strong className="font-bold text-md-on-background">{children}</strong>,
+  em: ({ children }) => <em className="italic text-md-on-background">{children}</em>,
   a: ({ children, href }) => {
     const raw = typeof children === 'string' ? children : String(children ?? '');
     let label: string = raw;
@@ -70,35 +69,35 @@ const MARKDOWN_COMPONENTS: Components = {
 
     return (
       <a href={href} target="_blank" rel="noopener noreferrer"
-        className="text-acc underline underline-offset-2 hover:opacity-80 text-[13px]">
+        className="text-[14px] font-medium text-md-on-background underline decoration-accent decoration-2 underline-offset-2">
         {label}
       </a>
     );
   },
   code: ({ children, className }) =>
     className?.includes('language-') ? (
-      <code className="my-2 block overflow-x-auto rounded-md border border-hair/10 bg-pal-950 p-2.5 font-mono text-xs text-term-green">
+      <code className="my-2 block overflow-x-auto rounded-xl bg-md-surface-variant/60 p-2.5 font-mono text-xs text-md-on-background">
         {children}
       </code>
     ) : (
-      <code className="rounded-sm bg-pal-900 px-1.5 py-0.5 font-mono text-xs text-term-green">
+      <code className="rounded bg-md-surface px-1.5 py-0.5 font-mono text-xs text-md-on-background">
         {children}
       </code>
     ),
   pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-md border border-hair/10 bg-pal-950 p-3 text-xs">
+    <pre className="my-2 overflow-x-auto rounded-xl bg-md-surface-variant/60 p-3 text-xs text-md-on-background">
       {children}
     </pre>
   ),
-  h1: ({ children }) => <h1 className="mb-1.5 mt-3 text-sm font-bold text-pal-50">{children}</h1>,
-  h2: ({ children }) => <h2 className="mb-1 mt-2.5 text-sm font-bold text-pal-50">{children}</h2>,
-  h3: ({ children }) => <h3 className="mb-1 mt-2 text-xs font-semibold text-pal-50">{children}</h3>,
+  h1: ({ children }) => <h1 className="mb-1.5 mt-3 text-sm font-bold text-md-on-background">{children}</h1>,
+  h2: ({ children }) => <h2 className="mb-1 mt-2.5 text-sm font-bold text-md-on-background">{children}</h2>,
+  h3: ({ children }) => <h3 className="mb-1 mt-2 text-xs font-bold text-md-on-background">{children}</h3>,
   blockquote: ({ children }) => (
-    <blockquote className="my-2 border-l-2 border-pal-200/60 pl-3 text-[13px] italic text-pal-100">
+    <blockquote className="my-2 border-l-4 border-accent pl-3 text-[14px] italic text-md-on-background">
       {children}
     </blockquote>
   ),
-  hr: () => <hr className="my-3 border-hair/10" />,
+  hr: () => <hr className="my-3 border-md-outline/40" />,
 };
 
 // memo: re-parses markdown only when `content` actually changes, so streaming
@@ -124,7 +123,7 @@ function TypingDots() {
       {[0, 160, 320].map((d) => (
         <span
           key={d}
-          className="h-1.5 w-1.5 animate-bounce rounded-full bg-acc/60"
+          className="h-1.5 w-1.5 animate-bounce rounded-full bg-md-on-background/60"
           style={{ animationDelay: `${d}ms` }}
         />
       ))}
@@ -153,7 +152,7 @@ const MessageRow = memo(function MessageRow({
     >
       {/* Bot mini-avatar */}
       {msg.role === 'assistant' && (
-        <div className="mt-1 h-7 w-7 shrink-0 rounded-full border border-acc/20 overflow-hidden">
+        <div className="mt-1 h-7 w-7 shrink-0 overflow-hidden rounded-full ring-2 ring-md-outline">
           <img src="/ai-avatar.jpg" alt="AI" className="h-full w-full object-cover" />
         </div>
       )}
@@ -161,28 +160,28 @@ const MessageRow = memo(function MessageRow({
       <div className={cn('flex max-w-[85%] flex-col gap-1 sm:max-w-[78%]', msg.role === 'user' && 'items-end')}>
         {/* User bubble */}
         {msg.role === 'user' ? (
-          <div className="rounded-md rounded-tr-sm border border-acc/30 bg-acc/10 px-3.5 py-2">
-            <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-pal-50">
+          <div className="rounded-2xl rounded-tr-md bg-md-on-background px-3.5 py-2">
+            <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-md-on-primary">
               {msg.content}
             </p>
           </div>
         ) : (
           /* Bot bubble */
-          <div className="rounded-md rounded-tl-sm border border-hair/[0.1] bg-pal-900/60 px-3.5 py-2.5">
+          <div className="rounded-2xl rounded-tl-md bg-md-surface-variant/50 px-3.5 py-2.5">
             {msg.content === '' ? (
               <TypingDots />
             ) : (
               <>
                 <BotMarkdown content={msg.content} />
                 {showCursor && (
-                  <span className="ml-0.5 inline-block h-3.5 w-[3px] animate-pulse rounded-sm bg-acc align-middle" />
+                  <span className="ml-0.5 inline-block h-3.5 w-[3px] animate-pulse rounded-sm bg-md-on-background align-middle" />
                 )}
               </>
             )}
           </div>
         )}
 
-        <span className="px-1 text-[10px] text-pal-400">{formatTime(msg.timestamp)}</span>
+        <span className="px-1 text-[11px] text-md-on-surface-variant">{formatTime(msg.timestamp)}</span>
       </div>
     </div>
   );
@@ -204,6 +203,8 @@ export function Chatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
   const streamingIdRef = useRef<string | null>(null);
 
   // Streaming perf: coalesce token updates into a single React commit per
@@ -421,6 +422,27 @@ export function Chatbot() {
     setIsLoading(false);
   };
 
+  // After the panel closes, put keyboard focus back on the launcher button.
+  useEffect(() => {
+    if (wasOpenRef.current && !isOpen) launcherRef.current?.focus();
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  // Escape closes the open chat panel.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        abortRef.current?.abort();
+        setIsOpen(false);
+        setIsStreaming(false);
+        setIsLoading(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
   const handleClear = () => {
     abortRef.current?.abort();
     setIsStreaming(false);
@@ -438,12 +460,14 @@ export function Chatbot() {
   if (!isOpen) {
     return (
       <button
+        ref={launcherRef}
         onClick={() => setIsOpen(true)}
         aria-label="Open AI assistant"
-        className="group fixed bottom-5 right-5 z-50 flex h-12 items-center gap-2 rounded-md border border-acc/40 bg-pal-900/90 px-4 font-mono text-sm text-acc shadow-[0_8px_32px_rgba(0,0,0,0.55)] backdrop-blur transition-colors duration-200 hover:border-acc/70 hover:bg-pal-800/90 active:scale-95 focus:outline-none sm:bottom-6 sm:right-6"
+        className="group fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-4 z-50 flex h-11 w-11 items-center justify-center gap-2.5 rounded-full bg-md-primary text-[15px] font-medium text-md-on-primary shadow-[0_12px_30px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 sm:bottom-6 sm:left-auto sm:right-6 sm:h-12 sm:w-auto sm:justify-start sm:pl-4 sm:pr-5"
       >
-        <span className="h-2 w-2 rounded-full bg-acc shadow-[0_0_8px_rgb(var(--acc)/0.8)]" aria-hidden />
-        <span className="font-display text-2xl leading-none">Ask my AI</span>
+        <Sparkles className="h-5 w-5 sm:hidden" aria-hidden />
+        <span className="hidden h-2.5 w-2.5 rounded-full bg-[#1DB954] ring-4 ring-[#1DB954]/25 sm:block" aria-hidden />
+        <span className="hidden leading-none sm:inline">Ask my AI</span>
       </button>
     );
   }
@@ -454,48 +478,38 @@ export function Chatbot() {
   return (
     <div
       className={cn(
-        'fixed z-50 flex flex-col overflow-hidden rounded-md font-mono',
-        'border border-hair/[0.1] bg-pal-950',
-        'shadow-[0_30px_80px_-10px_rgba(0,0,0,0.7)]',
+        'fixed z-50 flex flex-col overflow-hidden rounded-[20px]',
+        'border border-md-outline/40 bg-md-surface',
+        'shadow-[0_20px_50px_rgba(0,0,0,0.12)]',
         'transition-[height] duration-300 ease-in-out',
         // Mobile: stretch edge-to-edge with small margins, above the FAB
         // Desktop: fixed size bottom-right corner
-        'left-3 right-3 bottom-[5rem] sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px]',
-        isMinimized ? 'h-[46px]' : 'h-[min(78vh,560px)] sm:h-[min(500px,calc(100vh-5rem))]'
+        'left-3 right-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:left-auto sm:bottom-6 sm:right-6 sm:w-[390px]',
+        isMinimized ? 'h-[58px]' : 'h-[min(68vh,560px)] sm:h-[min(500px,calc(100vh-5rem))]'
       )}
     >
-      {/* ── Top accent line ── */}
-      <div className="h-[2px] w-full shrink-0 bg-gradient-to-r from-acc via-acc to-term-green" />
-
-      {/* ── Titlebar ── */}
-      <WindowBar
-        compact
-        className="shrink-0"
-        path={
-          <span className="inline-flex items-center gap-2">
-            <span>
-              Ask my AI
-            </span>
-            {isStreaming && <span className="text-[10px] text-acc">…gen</span>}
-          </span>
-        }
-        actions={
-          <>
-            <button onClick={handleClear} title="Clear chat" aria-label="Clear chat"
-              className="flex h-7 w-7 items-center justify-center rounded-sm text-pal-400 transition-colors hover:bg-red-500/10 hover:text-red-400 focus:outline-none">
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-            <button onClick={() => setIsMinimized((v) => !v)} aria-label="Minimize"
-              className="flex h-7 w-7 items-center justify-center rounded-sm text-pal-400 transition-colors hover:bg-hair/5 hover:text-pal-100 focus:outline-none">
-              <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', isMinimized && 'rotate-180')} />
-            </button>
-            <button onClick={handleClose} aria-label="Close"
-              className="flex h-7 w-7 items-center justify-center rounded-sm text-pal-400 transition-colors hover:bg-hair/5 hover:text-pal-100 focus:outline-none">
-              <X className="h-4 w-4" />
-            </button>
-          </>
-        }
-      />
+      {/* ── Header ── */}
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-md-outline/40 px-4 py-2.5">
+        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-md-outline">
+          <img src="/ai-avatar.jpg" alt="" className="h-full w-full object-cover" />
+        </div>
+        <span className="text-[15px] font-bold text-md-on-background">Ask my AI</span>
+        {isStreaming && <span className="text-xs text-md-on-surface-variant">typing…</span>}
+        <div className="ml-auto flex items-center gap-0.5">
+          <button onClick={handleClear} title="Clear chat" aria-label="Clear chat"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-md-on-surface-variant transition-colors hover:bg-md-surface-variant/60 hover:text-md-on-background">
+            <Trash2 className="h-4 w-4" />
+          </button>
+          <button onClick={() => setIsMinimized((v) => !v)} aria-label="Minimize"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-md-on-surface-variant transition-colors hover:bg-md-surface-variant/60 hover:text-md-on-background">
+            <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', isMinimized && 'rotate-180')} />
+          </button>
+          <button onClick={handleClose} aria-label="Close"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-md-on-surface-variant transition-colors hover:bg-md-surface-variant/60 hover:text-md-on-background">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
 
       {!isMinimized && (
         <>
@@ -511,10 +525,10 @@ export function Chatbot() {
               {/* Thinking dots */}
               {isLoading && (
                 <div className="flex gap-2.5 animate-in fade-in-0 duration-200">
-                  <div className="mt-1 h-7 w-7 shrink-0 rounded-full border border-acc/20 overflow-hidden">
+                  <div className="mt-1 h-7 w-7 shrink-0 overflow-hidden rounded-full ring-2 ring-md-outline">
                     <img src="/ai-avatar.jpg" alt="AI" className="h-full w-full object-cover" />
                   </div>
-                  <div className="rounded-md rounded-tl-sm border border-hair/[0.1] bg-pal-900/60 px-4 py-3">
+                  <div className="rounded-2xl rounded-tl-md bg-md-surface-variant/50 px-4 py-3">
                     <TypingDots />
                   </div>
                 </div>
@@ -527,17 +541,17 @@ export function Chatbot() {
                     <TypingDots />
                   ) : (
                     <div className="space-y-1.5">
-                      <p className="flex items-center gap-1 text-[10px] text-pal-400">
-                        <CornerDownRight className="h-2.5 w-2.5 text-acc" />
+                      <p className="flex items-center gap-1 text-[11px] text-md-on-surface-variant">
+                        <CornerDownRight className="h-3 w-3 text-md-on-background" />
                         follow-up
                       </p>
                       {followUps.map((q) => (
                         <button
                           key={q}
                           onClick={() => sendMessage(q)}
-                          className="block w-full rounded-sm border border-hair/[0.1] bg-hair/[0.02] px-3 py-1.5 text-left text-[11px] text-pal-200 transition-colors duration-150 hover:border-acc/40 hover:bg-acc/[0.06] hover:text-acc focus:outline-none"
+                          className="block w-full rounded-full bg-md-surface-variant/50 px-3.5 py-1.5 text-left text-[12px] font-medium text-md-on-background transition-colors duration-150 hover:bg-md-surface-variant"
                         >
-                          <span className="mr-1.5 text-acc/70">&gt;</span>
+                          
                           {q}
                         </button>
                       ))}
@@ -549,7 +563,7 @@ export function Chatbot() {
               {/* ── Quick prompt chips ── */}
               {showPrompts && (
                 <div className="animate-in fade-in-0 slide-in-from-bottom-2 duration-500 pt-1">
-                  <p className="mb-2 flex items-center gap-1.5 text-[11px] text-pal-400">
+                  <p className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-md-on-surface-variant">
                     Quick questions
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -557,7 +571,7 @@ export function Chatbot() {
                       <button
                         key={q}
                         onClick={() => sendMessage(q)}
-                        className="rounded-sm border border-hair/[0.1] bg-hair/[0.02] px-2.5 py-2 text-left text-[11px] text-pal-200 transition-colors duration-150 hover:border-acc/40 hover:bg-acc/[0.06] hover:text-acc focus:outline-none"
+                        className="rounded-xl bg-md-surface-variant/50 px-3 py-2 text-left text-[12px] font-medium text-md-on-background transition-colors duration-150 hover:bg-md-surface-variant"
                       >
                         {q}
                       </button>
@@ -571,10 +585,9 @@ export function Chatbot() {
           </ScrollArea>
 
           {/* ── Input area ── */}
-          <div className="shrink-0 border-t border-hair/[0.08] bg-pal-950 px-3 pb-4 pt-2 sm:pb-3">
+          <div className="shrink-0 border-t border-md-outline/40 bg-md-surface px-3 pb-4 pt-3 sm:pb-3">
             <div className="flex items-end gap-2">
-              <span className="pb-3 pl-1 text-acc" aria-hidden>&gt;</span>
-              <textarea
+                            <textarea
                 ref={textareaRef}
                 value={input}
                 onChange={(e) => {
@@ -586,7 +599,7 @@ export function Chatbot() {
                 disabled={isLoading || isStreaming}
                 placeholder="ask me anything…"
                 rows={1}
-                className="min-h-[44px] max-h-[100px] flex-1 resize-none rounded-sm border border-hair/[0.1] bg-hair/[0.03] px-3 py-3 font-mono leading-relaxed text-pal-50 placeholder:text-pal-400 transition-colors duration-150 focus:border-acc/50 focus:outline-none focus:ring-2 focus:ring-acc/15 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] max-h-[100px] flex-1 resize-none rounded-xl border border-md-outline/40 bg-md-surface px-3.5 py-3 text-[14px] leading-relaxed text-md-on-background placeholder:text-md-on-surface-variant/70 transition-colors duration-150 focus:border-md-on-background disabled:cursor-not-allowed disabled:opacity-50"
                 // 16px prevents iOS Safari from auto-zooming on focus
                 style={{ fontSize: '16px' }}
               />
@@ -595,15 +608,15 @@ export function Chatbot() {
                 onClick={() => sendMessage()}
                 disabled={isLoading || isStreaming || !input.trim()}
                 aria-label="Send"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-acc/40 bg-acc/15 text-acc transition-colors duration-150 hover:bg-acc/25 active:scale-95 focus:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-md-primary text-md-on-primary transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Send className="h-4 w-4" />
               </button>
             </div>
 
             {/* Footer — hide on mobile to save space */}
-            <p className="mt-2 hidden select-none text-center text-[10px] text-pal-400 sm:block">
-              <span className="text-pal-500"># </span>powered by mahmoud · enter to send
+            <p className="mt-2 hidden select-none text-center text-[11px] text-md-on-surface-variant sm:block">
+              Powered by Mahmoud · Enter to send
             </p>
           </div>
         </>
