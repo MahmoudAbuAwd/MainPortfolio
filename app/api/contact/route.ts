@@ -17,52 +17,48 @@ const LIMITS = { name: 100, email: 200, subject: 200, message: 5000 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Rate limits (in memory, per server instance):
-//  - per visitor: 5 messages per 10 minutes
-//  - global: 30 messages per hour, whatever the visitor address, as a backstop
-//    against anyone who manages to vary their address.
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
-const GLOBAL_WINDOW_MS = 60 * 60 * 1000
-const GLOBAL_MAX = 30
+//  - per visitor: 3 messages per 10 minutes and 10 per day, so one visitor can
+//    never use up the shared budget below
+//  - global: 100 messages per hour as a last-resort backstop that keeps the
+//    Gmail account well inside its sending limits
+const SHORT = { windowMs: 10 * 60 * 1000, max: 3 }
+const DAY = { windowMs: 24 * 60 * 60 * 1000, max: 10 }
+const GLOBAL = { windowMs: 60 * 60 * 1000, max: 100 }
 const hits = new Map<string, number[]>()
 let globalHits: number[] = []
 
 function rateLimited(ip: string) {
   const now = Date.now()
 
-  globalHits = globalHits.filter((t) => now - t < GLOBAL_WINDOW_MS)
-  if (globalHits.length >= GLOBAL_MAX) return true
-
-  // Drop expired keys so the map can't grow without bound.
+  // Drop expired visitors so the map can't grow without bound.
   if (hits.size > 5000) {
-    for (const [key, times] of hits) if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key)
+    for (const [key, times] of hits) if (times.every((t) => now - t >= DAY.windowMs)) hits.delete(key)
   }
 
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(ip, recent)
-    return true
-  }
-  recent.push(now)
-  hits.set(ip, recent)
+  const day = (hits.get(ip) ?? []).filter((t) => now - t < DAY.windowMs)
+  const short = day.filter((t) => now - t < SHORT.windowMs)
+  hits.set(ip, day)
+  if (short.length >= SHORT.max || day.length >= DAY.max) return true
+
+  globalHits = globalHits.filter((t) => now - t < GLOBAL.windowMs)
+  if (globalHits.length >= GLOBAL.max) return true
+
+  day.push(now)
   globalHits.push(now)
   return false
 }
 
-/**
- * The visitor's address as set by the hosting platform. Never the leftmost
- * X-Forwarded-For entry, which the client controls; when only that header is
- * present, take the rightmost entry (the one added by the nearest proxy).
+/*
+ * The visitor's address, read only from the header the host itself sets.
+ * The site runs on Netlify, which sets x-nf-client-connection-ip and
+ * overwrites any value a visitor sends. Other headers (X-Forwarded-For,
+ * X-Real-IP, ...) are ignored because visitors can forge them. On another
+ * host, set TRUSTED_IP_HEADER to that host's header name.
  */
+const TRUSTED_IP_HEADER = (process.env.TRUSTED_IP_HEADER || "x-nf-client-connection-ip").toLowerCase()
+
 function clientIp(req: NextRequest) {
-  const platform =
-    req.headers.get("x-vercel-forwarded-for") ??
-    req.headers.get("x-real-ip") ??
-    req.headers.get("cf-connecting-ip") ??
-    req.headers.get("x-nf-client-connection-ip")
-  if (platform) return platform.split(",")[0].trim()
-  const chain = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean)
-  return chain?.length ? chain[chain.length - 1] : "unknown"
+  return req.headers.get(TRUSTED_IP_HEADER)?.split(",")[0]?.trim() || "unknown"
 }
 
 const escapeHtml = (s: string) =>
