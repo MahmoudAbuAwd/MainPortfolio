@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
+import { PROFILE } from "@/lib/profile"
+
 /*
  * Contact form → email, sent through Gmail SMTP.
  *
  * Environment variables (set them locally in .env.local and on the hosting provider):
- *   GMAIL_USER          the Gmail account that sends, e.g. mahmoud3wwd@gmail.com
+ *   GMAIL_USER          the Gmail account that sends the messages
  *   GMAIL_APP_PASSWORD  a 16-character Google App Password for that account (not the normal password)
- *   CONTACT_TO_EMAIL    where messages are delivered, e.g. mahmoodabuawad08@gmail.com
+ *   CONTACT_TO_EMAIL    optional; where messages are delivered. Defaults to the public
+ *                       email in lib/profile.ts, so it doesn't need to be set on the host
+ *                       (Netlify's secret scanner rejects builds when a setting's value
+ *                       also appears on the site, as this public address does).
  */
 
 export const runtime = "nodejs"
@@ -65,9 +70,10 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
 
 export async function POST(req: NextRequest) {
-  const { GMAIL_USER, GMAIL_APP_PASSWORD, CONTACT_TO_EMAIL } = process.env
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD || !CONTACT_TO_EMAIL) {
-    console.error("Contact form: GMAIL_USER, GMAIL_APP_PASSWORD or CONTACT_TO_EMAIL is not set")
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env
+  const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL || PROFILE.email
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+    console.error("Contact form: GMAIL_USER or GMAIL_APP_PASSWORD is not set")
     return NextResponse.json({ error: "Email service is not configured." }, { status: 503 })
   }
 
