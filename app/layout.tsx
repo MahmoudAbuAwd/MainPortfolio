@@ -1,43 +1,39 @@
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import './globals.css'
-import './tv.css'
-import { JetBrains_Mono, IBM_Plex_Sans, VT323 } from 'next/font/google'
-import { TVFrame } from '@/components/tv-frame'
-import { ThemeProvider } from '@/components/theme-provider'
+import { Fraunces, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { SiteShell } from '@/components/site-shell'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://abuawd.com'
 
-// Monospace is the primary voice of the interface (terminal aesthetic).
-const fontMono = JetBrains_Mono({
+// Type system from st4nz/portfolio: Fraunces (display), Hanken Grotesk (body), JetBrains Mono (labels).
+const fontDisplay = Fraunces({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-fraunces',
+  display: 'swap',
+})
+const fontSans = Hanken_Grotesk({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
+  variable: '--font-hanken',
+  display: 'swap',
+})
+const fontMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
   variable: '--font-mono',
   display: 'swap',
 })
 
-// Humanist sans reserved for long-form body copy (readability).
-const fontSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-// Pixel-grid CRT face for headlines and on-screen-display text.
-const fontDisplay = VT323({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-display',
-  display: 'swap',
-})
+/* Apply the saved (or system) theme before paint, so dark mode never flashes. */
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Mahmoud AbuAwd',
   url: siteUrl,
-  image: `${siteUrl}/imggg.png`,
   jobTitle: 'AI & Machine Learning Engineer',
   worksFor: {
     '@type': 'Organization',
@@ -94,10 +90,10 @@ export const metadata: Metadata = {
     siteName: 'Mahmoud AbuAwd Portfolio',
     images: [
       {
-        url: '/imggg.png',
+        url: '/og.png',
         width: 1200,
         height: 630,
-        alt: 'Preview of Mahmoud AbuAwd AI Engineer Portfolio',
+        alt: 'Mahmoud AbuAwd, AI / ML Engineer',
       },
     ],
     firstName: 'Mahmoud',
@@ -111,7 +107,7 @@ export const metadata: Metadata = {
     title: 'Mahmoud AbuAwd | AI Engineer Portfolio',
     description:
       'Discover AI and ML projects, case studies, and experience from Mahmoud AbuAwd.',
-    images: ['/imggg.png'],
+    images: ['/og.png'],
   },
   icons: {
     icon: '/command.png',
@@ -138,8 +134,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#1a1008',
-  colorScheme: 'dark',
+  themeColor: '#FAFAFA',
+  colorScheme: 'light dark',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -153,6 +149,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Favicon links */}
         <link rel="icon" href="/command.png" type="image/png" />
         {/* For Apple devices */}
@@ -175,12 +172,10 @@ export default function RootLayout({
         </Script>
       </head>
       <body
-        className={`${fontMono.variable} ${fontSans.variable} ${fontDisplay.variable} font-mono bg-pal-950 text-pal-100 antialiased`}
+        className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
-        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false} disableTransitionOnChange>
-          <TVFrame>{children}</TVFrame>
-        </ThemeProvider>
+        <SiteShell>{children}</SiteShell>
       </body>
       </html>
     )
