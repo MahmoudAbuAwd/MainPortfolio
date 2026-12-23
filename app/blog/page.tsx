@@ -2,8 +2,8 @@ import { Metadata } from "next"
 import Link from "next/link"
 import { Calendar, Clock, ArrowUpRight } from "lucide-react"
 
-import { SiteFooter } from "@/components/site-footer"
-import { Reveal, RevealGroup, RevealItem } from "@/components/reveal"
+import PageWrapper from "@/components/site/PageWrapper"
+import GridSectionHeader from "@/components/site/GridSectionHeader"
 import { getAllBlogPosts } from "@/lib/blog"
 
 export const metadata: Metadata = {
@@ -56,89 +56,57 @@ export default async function BlogPage() {
   }
 
   return (
-    <div className="relative min-h-[100cqh] overflow-hidden bg-transparent font-mono text-pal-100">
-      <div className="terminal-atmosphere" aria-hidden />
+    <PageWrapper>
+      <script
+        suppressHydrationWarning
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData) }}
+      />
+      <section className="mb-12 pt-2 sm:mb-14 sm:pt-4">
+        <GridSectionHeader title="Blog" />
+        <p className="mb-8 text-[15px] leading-relaxed text-md-on-surface-variant sm:text-base">
+          Notes from an AI engineer: deep dives into production ML systems, generative AI, and the craft of building
+          intelligent products.
+        </p>
 
-      <main className="relative z-10 px-4 pb-24 pt-28 sm:px-6">
-        <script
-          suppressHydrationWarning
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData) }}
-        />
-        <section className="mx-auto max-w-5xl">
-          <Reveal>
-            <h1 className="tv-page-title crt-aberration">
-              Notes from an AI Engineer
-            </h1>
-            <p className="mt-4 max-w-2xl font-sans leading-relaxed text-pal-300">
-              Deep dives into production ML systems, generative AI, and the craft of building intelligent products.
-            </p>
-          </Reveal>
-        </section>
-
-        <section className="mx-auto mt-12 max-w-5xl">
-          <RevealGroup className="grid grid-cols-1 gap-4 lg:grid-cols-2" stagger={0.07}>
-          {posts.map((post, i) => (
-            <RevealItem key={post.slug} className="h-full">
-            <article
-              className="tv-card group flex h-full flex-col justify-between p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs text-pal-400">
-                  <span className="tv-num">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {new Date(post.publishedAt).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {post.readTime}
-                    </span>
+        <ul className="flex flex-col">
+          {posts.map((post) => (
+            <li key={post.slug} className="border-b border-md-outline/20 py-6 first:pt-0 last:border-b-0">
+              <article className="group">
+                <p className="mono flex flex-wrap items-center gap-x-3 gap-y-1 text-md-on-surface-variant">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3 w-3" />
+                    {new Date(post.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </span>
-                </div>
-
-                <h2 className="mt-3 font-display text-3xl leading-[1.05] text-pal-50">
-                  <Link href={`/blog/${post.slug}`} className="transition-colors hover:text-acc">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {post.readTime}
+                  </span>
+                </p>
+                <h2 className="mt-2 font-display text-2xl text-md-on-background">
+                  <Link href={`/blog/${post.slug}`} className="link-underline">
                     {post.title}
                   </Link>
                 </h2>
-
-                <p className="mt-2 font-sans text-sm leading-relaxed text-pal-300">{post.excerpt}</p>
-
-                <div className="mt-4 flex flex-wrap gap-2">
+                <p className="mt-2 text-[15px] leading-relaxed text-md-on-surface-variant">{post.excerpt}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   {post.tags.map((tag) => (
-                    <span key={tag} className="tv-chip">
+                    <span key={tag} className="rounded-md border border-md-outline/20 bg-md-surface-variant/10 px-2.5 py-1 text-xs text-md-on-surface-variant">
                       {tag}
                     </span>
                   ))}
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-md-on-background underline decoration-md-outline/50 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                  >
+                    Read article <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between gap-4 border-t border-dashed border-hair/[0.1] pt-4">
-                <span className="text-xs text-pal-400">
-                  <span className="text-pal-200">{post.heroStat.value}</span> {post.heroStat.label}
-                </span>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="inline-flex items-center gap-1 font-display text-2xl text-acc"
-                >
-                  Read article
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-            </article>
-            </RevealItem>
+              </article>
+            </li>
           ))}
-          </RevealGroup>
-        </section>
-      </main>
-
-      <SiteFooter />
-    </div>
+        </ul>
+      </section>
+    </PageWrapper>
   )
 }

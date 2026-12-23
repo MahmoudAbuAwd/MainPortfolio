@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { Metadata } from "next"
-import { BookOpen, FileText, Link2, ArrowUpRight } from "lucide-react"
+import { BookOpen, FileText, Link2, ArrowUpRight, Mail } from "lucide-react"
 
-import { SiteFooter } from "@/components/site-footer"
-import { Reveal, RevealGroup, RevealItem } from "@/components/reveal"
+import PageWrapper from "@/components/site/PageWrapper"
+import GridSectionHeader from "@/components/site/GridSectionHeader"
 import { resources } from "@/content/resources"
 import type { Resource } from "@/content/types"
 
@@ -81,138 +81,85 @@ export default function ResourcesPage() {
   }
 
   return (
-    <div className="relative min-h-[100cqh] overflow-hidden bg-transparent font-mono text-pal-100">
-      <div className="terminal-atmosphere" aria-hidden />
-      <a
-        href="#resources-main"
-        className="sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-sm focus-visible:bg-pal-900 focus-visible:px-4 focus-visible:py-2 focus-visible:text-acc focus-visible:ring-2 focus-visible:ring-acc"
-      >
-        Skip to main content
-      </a>
-
-      <main id="resources-main" className="relative z-10 px-4 pb-24 pt-28 sm:px-6" role="main">
-        <script
-          suppressHydrationWarning
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(resourcesStructuredData) }}
-        />
-        <section className="mx-auto max-w-5xl">
-          <Reveal>
-            <h1 className="tv-page-title crt-aberration">
-              Resources for builders &amp; learners
-            </h1>
-            <p className="mt-4 max-w-2xl font-sans leading-relaxed text-pal-300">
-              A living library of PDFs, guides, and must-read links to accelerate your AI and engineering journey.
-            </p>
-          </Reveal>
-        </section>
-
+    <PageWrapper>
+      <script
+        suppressHydrationWarning
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(resourcesStructuredData) }}
+      />
+      <section className="mb-10 pt-2 sm:pt-4">
+        <GridSectionHeader title="Resources" />
+        <p className="text-[15px] leading-relaxed text-md-on-surface-variant sm:text-base">
+          A living library of PDFs, guides, and must-read links to accelerate your AI and engineering journey.
+        </p>
         {hasResources && (
-          <nav className="mx-auto mt-12 max-w-5xl" aria-label="Resource categories">
-            <Reveal className="tv-card p-6">
-              <p className="tv-label">Browse by topic</p>
-              <ul className="mt-4 flex flex-wrap gap-2.5">
-                {categorizedResources.map(({ category, id, resources }) => (
-                  <li key={id}>
-                    <Link
-                      href={`#${id}`}
-                      className="tv-chip tv-chip-lg"
-                    >
-                      <span>{category}</span>
-                      <span className="text-xs text-pal-400" aria-label={`${resources.length} resources`}>
-                        {resources.length}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+          <nav aria-label="Resource categories" className="mt-6 flex flex-wrap gap-2">
+            {categorizedResources.map(({ category, id, resources }) => (
+              <Link
+                key={id}
+                href={`#${id}`}
+                className="inline-flex items-center gap-1.5 rounded-md border border-md-outline/20 bg-md-surface-variant/10 px-2.5 py-1 text-xs text-md-on-surface-variant transition-colors hover:border-md-outline/40 hover:bg-md-surface-variant/30"
+              >
+                {category}
+                <span className="opacity-60" aria-label={`${resources.length} resources`}>
+                  {resources.length}
+                </span>
+              </Link>
+            ))}
           </nav>
         )}
+      </section>
 
-        <section className="mx-auto mt-14 max-w-5xl">
-          {hasResources ? (
-            <div className="space-y-12">
-              {categorizedResources.map(({ category, id, resources: categoryResources }) => (
-                <div key={category} id={id} className="scroll-mt-28 space-y-5">
-                  <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-hair/[0.12] pb-3">
-                    <h2 className="tv-h2">
-                      {category}
-                    </h2>
-                    <p className="shrink-0 text-xs text-pal-400">
-                      {categoryResources.length} item{categoryResources.length > 1 ? "s" : ""}
-                    </p>
-                  </div>
-
-                  <RevealGroup className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" stagger={0.05}>
-                    {categoryResources.map((resource) => (
-                      <RevealItem key={resource.title} className="h-full">
-                      <a
-                        href={resource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tv-card group flex h-full flex-col p-5"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="flex items-center gap-1.5 text-term-green">
-                            {resource.type === "pdf" ? (
-                              <FileText className="h-3.5 w-3.5" />
-                            ) : (
-                              <Link2 className="h-3.5 w-3.5" />
-                            )}
-                            {resource.type === "pdf" ? "PDF" : "Link"}
-                          </span>
-                          <span className="text-pal-400">→</span>
-                        </div>
-
-                        <h3 className="mt-3 font-display text-2xl leading-tight text-pal-50">
-                          {resource.title}
-                        </h3>
-                        <p className="mt-2 font-sans text-sm leading-relaxed text-pal-300">
-                          {resource.description}
-                        </p>
-
-                        <span className="mt-4 inline-flex items-center gap-1 border-t border-dashed border-hair/[0.1] pt-3 text-sm text-acc">
-                          {resource.type === "pdf" ? "Open" : "Visit"}
-                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
-                      </a>
-                      </RevealItem>
-                    ))}
-                  </RevealGroup>
-                </div>
+      {hasResources ? (
+        categorizedResources.map(({ category, id, resources: categoryResources }) => (
+          <section key={category} id={id} className="mb-12 scroll-mt-24 sm:mb-14">
+            <GridSectionHeader
+              title={category}
+              rightContent={
+                <span className="mono text-md-on-surface-variant">
+                  {categoryResources.length} item{categoryResources.length > 1 ? "s" : ""}
+                </span>
+              }
+            />
+            <ul className="flex flex-col">
+              {categoryResources.map((resource) => (
+                <li key={resource.title} className="border-b border-md-outline/20 last:border-b-0">
+                  <a href={resource.url} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-4 py-4">
+                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-md-outline/20 bg-md-surface-variant/20 text-accent">
+                      {resource.type === "pdf" ? <FileText className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium text-md-on-background group-hover:text-accent">{resource.title}</span>
+                      <span className="mt-1 block text-[15px] leading-relaxed text-md-on-surface-variant">{resource.description}</span>
+                    </span>
+                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-md-on-surface-variant transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                </li>
               ))}
-            </div>
-          ) : (
-            <div className="tv-card border-dashed px-8 py-16 text-center">
-              <BookOpen className="mx-auto h-10 w-10 text-pal-400" />
-              <h3 className="mt-4 text-base font-semibold text-pal-50">No resources added yet</h3>
-              <p className="mt-2 font-sans text-sm text-pal-300">
-                Start curating your favorite PDFs, frameworks, and articles. They&rsquo;ll appear here in organized collections.
-              </p>
-            </div>
-          )}
-        </section>
+            </ul>
+          </section>
+        ))
+      ) : (
+        <div className="rounded-2xl border border-dashed border-md-outline/40 px-8 py-16 text-center">
+          <BookOpen className="mx-auto h-10 w-10 text-md-on-surface-variant" />
+          <h3 className="mt-4 text-base font-bold text-md-on-background">No resources added yet</h3>
+        </div>
+      )}
 
-        <section className="mx-auto mt-16 max-w-5xl">
-          <Reveal className="tv-card flex flex-col gap-4 p-8 text-center md:flex-row md:items-center md:text-left">
-            <div className="flex-1">
-              <h2 className="tv-h2">Have a resource to recommend?</h2>
-              <p className="mt-2 font-sans text-sm text-pal-300">
-                Share the guides, courses, and demos that helped you most. Together we can grow a knowledge base.
-              </p>
-            </div>
-            <a
-              href="mailto:mahmoodabuawad08@gmail.com"
-              className="osd-btn justify-center !px-5 !py-1.5 !text-2xl"
-            >
-              Suggest a resource
-            </a>
-          </Reveal>
-        </section>
-      </main>
-
-      <SiteFooter />
-    </div>
+      <section className="text-center">
+        <GridSectionHeader title="Have a resource to recommend?" className="!mb-0" />
+        <div className="flex flex-col items-center pb-2 pt-6">
+          <p className="mb-4 max-w-md text-sm text-md-on-surface-variant sm:text-base">
+            Share the guides, courses, and demos that helped you most.
+          </p>
+          <a
+            href="mailto:mahmoodabuawad08@gmail.com?subject=Resource%20suggestion"
+            className="inline-flex items-center gap-2 rounded-full bg-md-primary px-6 py-2.5 text-sm font-medium text-md-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90"
+          >
+            <Mail className="h-4 w-4" /> Suggest a resource
+          </a>
+        </div>
+      </section>
+    </PageWrapper>
   )
 }
