@@ -16,17 +16,53 @@ export const dynamic = "force-dynamic"
 const LIMITS = { name: 100, email: 200, subject: 200, message: 5000 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Basic per-IP rate limit: 5 messages per 10 minutes (per server instance).
+// Rate limits (in memory, per server instance):
+//  - per visitor: 5 messages per 10 minutes
+//  - global: 30 messages per hour, whatever the visitor address, as a backstop
+//    against anyone who manages to vary their address.
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000
+const GLOBAL_MAX = 30
 const hits = new Map<string, number[]>()
+let globalHits: number[] = []
 
 function rateLimited(ip: string) {
   const now = Date.now()
+
+  globalHits = globalHits.filter((t) => now - t < GLOBAL_WINDOW_MS)
+  if (globalHits.length >= GLOBAL_MAX) return true
+
+  // Drop expired keys so the map can't grow without bound.
+  if (hits.size > 5000) {
+    for (const [key, times] of hits) if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key)
+  }
+
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(ip, recent)
+    return true
+  }
   recent.push(now)
   hits.set(ip, recent)
-  return recent.length > MAX_PER_WINDOW
+  globalHits.push(now)
+  return false
+}
+
+/**
+ * The visitor's address as set by the hosting platform. Never the leftmost
+ * X-Forwarded-For entry, which the client controls; when only that header is
+ * present, take the rightmost entry (the one added by the nearest proxy).
+ */
+function clientIp(req: NextRequest) {
+  const platform =
+    req.headers.get("x-vercel-forwarded-for") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-nf-client-connection-ip")
+  if (platform) return platform.split(",")[0].trim()
+  const chain = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean)
+  return chain?.length ? chain[chain.length - 1] : "unknown"
 }
 
 const escapeHtml = (s: string) =>
@@ -72,8 +108,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Your message is too long." }, { status: 400 })
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-  if (rateLimited(ip)) {
+  if (rateLimited(clientIp(req))) {
     return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 })
   }
 
