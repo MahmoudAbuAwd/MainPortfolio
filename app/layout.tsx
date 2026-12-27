@@ -114,7 +114,7 @@ export const metadata: Metadata = {
     apple: '/command.png',
   },
   verification: {
-    google: ['wfNe4dC0_Gs0uv9mZErxak0e7SskKE1cCqMWudvcSC8', 'aq5RbQYjIu5R-p4Uejgu53IYhfiJKCkpJCR_TKh3n8M'],
+    google: ['wfNe4dC0_Gs0uv9mZErxak0e7SskKE1cCqMWudvcSC8', 'aq5RbQYjIu5R-p4Uejgu53IYhfiJKCkpJCR_TKh3n8M', 'JmeWfAYDJvmkK0lOnRREkGo7ZZNUP8C1nNLkESskqYI'],
   },
   robots: {
     index: true,
